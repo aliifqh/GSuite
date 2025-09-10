@@ -24,8 +24,9 @@ export async function checkUserExists(primaryEmail: string, cfg: GoogleAdminClie
   try {
     await admin.users.get({ userKey: primaryEmail });
     return true;
-  } catch (e: any) {
-    if (e?.code === 404) return false;
+  } catch (e: unknown) {
+    const err = e as { code?: number };
+    if (err?.code === 404) return false;
     throw e;
   }
 }

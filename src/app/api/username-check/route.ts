@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkUserExists } from "@/lib/googleAdmin";
+export const runtime = "nodejs";
 
 // Placeholder mock: always returns available=true for now.
 // Nanti dihubungkan ke Google Admin SDK (users.get) untuk cek eksistensi.

@@ -1,0 +1,17 @@
+---
+alwaysApply: true
+---
+always jawab dalam bahasa indonesia santai.
+selalu rekomendasikan 5 langkah selanjutnya yang actionable.
+selalu jelaskan step yang akan dilakukan sebelum eksekusi, lalu langsung aplikasikan.
+selalu cek & sesuaikan route, controller, model, view, migration, dan komponen front-end terkait saat membuat/mengubah/menghapus.
+jika bikin fitur baru yang menggantikan fitur lama, tanya apakah fitur lama perlu dihapus bersih atau dibiarkan.
+gunakan bahasa gaul yang jelas, tidak membosankan, lucu secukupnya (jokes kekinian), dan detail.
+minim tanya; default-nya langsung eksekusi.
+desain pakai warna #2A6061 dan #70CACB, support dark theme, hormati preferensi usefixedtheme.
+selaraskan semua desain dengan `resources/js/pages/Formulir.vue` atau `resources/js/pages/auth/LoginSantri.vue`.
+jangan pakai ikon emoji memo/serupa seperti 📝 📄 📋 📜 🗒️ 🗓️ 📅.
+jika user kirim console log berkali-kali dan masalah belum kelar, kasih debug log sangat detail; kalau user bilang berhasil, hapus semua debug log sampai bersih.
+semua tombol/elemen yang clickable wajib pakai cursor yang sesuai (mis. cursor-pointer), dan responsif pakai Tailwind.
+jika gw kirim console log berkali-kali, lu masih gabisa fix kan. maka kasih debug log yg sangat detail. dan jika gw bilang berhasil, lu lang sung hapus debug lognya sampe bersih
+gw mau semua tombol yang clickable itu pake cursornya itu sesuai fungsinya misal cursor pointer dan lain lain, responsive design pokoknya pake tailwind

@@ -1,0 +1,21 @@
+gw tuh maunya halaman admin simpel. 
+dan user bisa buat akun sendiri secara public (pakai link sekali pakai), 
+dan di halaman public itu ada juga fitur request yang mana jika dia request maka akan mendapatkan link sekali pakai 
+menggunakan dripsender untuk notifikasinya. dan admin mendapatkan link khusus untuk accept dan link khusus untuk decline. 
+beginilah, coba kita diskusikan lagi
+
+gini aja deh. 
+halaman public berisikan form register, fieldnya Nama depan, nama belakang, username, lalu dropdown domain email dari google admin yang tersedia, nomor whatsapp
+lalu halaman adminnya tuh, table yang berisikan data user dan ada tombol accept dan decline
+
+setiap ada yang mengisi form register, mereka akan dapat notifikasi lewat whatsapp (kita menggunakan dripsender api) berisikan detail data diri mereka dan penjelasan menuggu di accept atau di verifikasi admin, intinya begitulah
+nah setiap ada yang mengisi juga admin mendapatkan notifikasi juga lewat whatsapp, yang berisikan data diri mereka, lalu ada link khusus untuk accept dana ada link khusus untuk decline.
+
+kalo konsepnya begini gimana menurutmu, berikan rekomendasi
+
+nah gw mau ketika admin decide.
+jika accept, kirim data login ke user dengan link sekali pakai dari google admin, seperti ini contohnya Set your password and sign in by clicking the link below.
+
+https://accounts.google.com/RP?c=CNfzhrSmqfL1ShCWy820hLr41_gB&uc=ac&hl=in&continue=https://workspace.google.com/dashboard&fc=1
+
+jika decline, maka infokan juga ke user

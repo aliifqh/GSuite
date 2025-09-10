@@ -5,6 +5,7 @@ import { generateReadablePassword } from "@/lib/password";
 import { createUser } from "@/lib/googleAdmin";
 import { sendWhatsApp } from "@/lib/dripsender";
 import { normalizeWhatsAppTo62 } from "@/lib/whatsapp";
+export const runtime = "nodejs";
 
 const ALLOWED_DOMAIN = process.env.ALLOWED_DOMAIN || "almukmin.sch.id";
 const DEFAULT_OU_PATH = process.env.DEFAULT_OU_PATH || "/public";
@@ -22,7 +23,8 @@ export async function GET(req: NextRequest, { params }: { params: { token: strin
   if (token.action === "DECLINE") {
     await prisma.$transaction([
       prisma.signupRequest.update({ where: { id: token.requestId }, data: { status: "DECLINED" } }),
-      prisma.adminActionToken.update({ where: { id: token.id }, data: { usedAt: new Date() } })
+      prisma.adminActionToken.update({ where: { id: token.id }, data: { usedAt: new Date() } }),
+      prisma.auditLog.create({ data: { actor: "system", action: "DECLINE_TOKEN", metadata: { requestId: token.requestId } } })
     ]);
     const apiKey = process.env.DRIPSENDER_API_KEY || "";
     const baseUrl = process.env.DRIPSENDER_BASE_URL || undefined;
@@ -52,7 +54,8 @@ export async function GET(req: NextRequest, { params }: { params: { token: strin
 
   await prisma.$transaction([
     prisma.signupRequest.update({ where: { id: token.requestId }, data: { status: "COMPLETED", emailFinal: primaryEmail } }),
-    prisma.adminActionToken.update({ where: { id: token.id }, data: { usedAt: new Date() } })
+    prisma.adminActionToken.update({ where: { id: token.id }, data: { usedAt: new Date() } }),
+    prisma.auditLog.create({ data: { actor: "system", action: "ACCEPT_TOKEN", metadata: { requestId: token.requestId, email: primaryEmail } } })
   ]);
 
   const apiKey = process.env.DRIPSENDER_API_KEY || "";

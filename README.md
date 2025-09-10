@@ -38,10 +38,13 @@ Lihat `.env.example` untuk daftar lengkap. Nilai penting:
 - GOOGLE_WORKSPACE_IMPERSONATE_EMAIL (admin)
 - DEFAULT_OU_PATH=/public
 - ALLOWED_DOMAIN=almukmin.sch.id
+- NEXT_PUBLIC_ALLOWED_DOMAIN=almukmin.sch.id
 - DRIPSENDER_API_KEY
 - DRIPSENDER_BASE_URL (opsional)
+- ADMIN_WHATSAPP (opsional WA admin notifikasi)
 - TURNSTILE_SITE_KEY / TURNSTILE_SECRET (atau HCAPTCHA_*)
 - NEXTAUTH_URL / NEXTAUTH_SECRET (untuk admin dashboard)
+- ADMIN_EMAIL / ADMIN_PASSWORD (untuk NextAuth Credentials sederhana)
 - DATABASE_URL (Vercel Postgres/Neon)
 - DEFAULT_TEMP_PASSWORD (opsional override password generator)
 
@@ -57,9 +60,11 @@ Lihat `.env.example` untuk daftar lengkap. Nilai penting:
 3. Deploy. Pastikan fungsi serverless berjalan di Node runtime (bukan Edge).
 
 ## Catatan Implementasi
-- Username-check realtime akan memanggil endpoint server yang bertanya ke Admin SDK apakah email sudah ada; untuk menghemat kuota, tambahkan debounce client-side.
-- Password generator: dua kata kamus huruf kecil, tanpa spasi/dash, jika <8 karakter tambahkan digit di belakang hingga 8.
-- Nomor WA akan dinormalisasi ke format `62` saat pengiriman (misal `08xxxx` → `628xxxx`).
+- Username-check realtime memanggil Admin SDK (fallback mock bila env belum siap) dengan debounce client-side.
+- Password generator: dua kata kamus huruf kecil, jika <8 karakter ditambah digit hingga 8.
+- Nomor WA dinormalisasi ke format `62` saat pengiriman (misal `08xxxx` → `628xxxx`).
+- Admin dashboard dan API admin dilindungi NextAuth (Credentials). Alternatif SSO bisa ditambahkan nanti.
+- Rate limit register: max 3/hari per WA atau username.
 
 ## Lisensi
 Internal use untuk almukmin.sch.id.
