@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Web Admin GSuite (almukmin.sch.id)
 
-## Getting Started
+Aplikasi Next.js (React) untuk registrasi publik dan verifikasi admin dalam pembuatan akun Google Workspace domain `@almukmin.sch.id`. Desain simple, notifikasi via WhatsApp (DripSender), password sementara mudah dibaca (dua kata digabung), dan OU default `/public`.
 
-First, run the development server:
+## Fitur Utama
+- Public Register: Nama depan, nama belakang, username, nomor WhatsApp. Domain fixed `@almukmin.sch.id` (tanpa dropdown).
+- Validasi mudah: captcha sederhana + rate limit; nomor WA dinormalisasi ke `62...` saat kirim ke DripSender.
+- Realtime username availability: cek apakah `username@almukmin.sch.id` sudah dipakai.
+- Admin Dashboard: daftar request, tombol Accept/Decline per request (juga tersedia via link WA token sekali pakai).
+- Accept: buat user di Google Workspace (OU `/public`), password sementara 2 kata gabung, wajib ganti password saat login pertama.
+- Decline: kirim WA ke user bahwa request ditolak.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Arsitektur Singkat
+- Next.js App Router (Node runtime) + Tailwind, siap deploy di Vercel Free.
+- API Routes serverless: register, username-check (realtime), admin accept, admin decline.
+- Google Admin SDK dengan Service Account + Domain-Wide Delegation (impersonate admin).
+- DripSender untuk kirim pesan WhatsApp ke user dan admin.
+- Vercel Postgres (Neon) + Prisma untuk menyimpan requests, tokens, audit log.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Alur
+1. Pengguna submit form publik → request tersimpan status `pending`.
+2. Sistem kirim WA ke user (konfirmasi) dan ke admin (notif + link Accept/Decline).
+3. Admin Accept → sistem buat akun Google, generate password 2 kata gabung, set OU `/public`, `changePasswordAtNextLogin=true` → kirim WA ke user berisi email + password sementara.
+4. Admin Decline → sistem update status → kirim WA penolakan ke user.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Validasi & Keamanan
+- Captcha sederhana (Turnstile/hCaptcha atau math captcha) di form publik.
+- Rate limit per IP/WA/Email (contoh 3/hari).
+- Token tindakan admin (Accept/Decline) sekali pakai, hashed di DB, expiry 48 jam.
+- Password sementara tidak disimpan di DB/log (hanya dikirim ke user via WA).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Variabel Lingkungan
+Lihat `.env.example` untuk daftar lengkap. Nilai penting:
 
-## Learn More
+- GOOGLE_PROJECT_ID
+- GOOGLE_CLIENT_EMAIL (Service Account)
+- GOOGLE_PRIVATE_KEY (escape baris dengan benar)
+- GOOGLE_WORKSPACE_IMPERSONATE_EMAIL (admin)
+- DEFAULT_OU_PATH=/public
+- ALLOWED_DOMAIN=almukmin.sch.id
+- DRIPSENDER_API_KEY
+- DRIPSENDER_BASE_URL (opsional)
+- TURNSTILE_SITE_KEY / TURNSTILE_SECRET (atau HCAPTCHA_*)
+- NEXTAUTH_URL / NEXTAUTH_SECRET (untuk admin dashboard)
+- DATABASE_URL (Vercel Postgres/Neon)
+- DEFAULT_TEMP_PASSWORD (opsional override password generator)
 
-To learn more about Next.js, take a look at the following resources:
+## Pengembangan Lokal
+1. Clone & install dependencies: `npm i`
+2. Salin `.env.example` ke `.env.local` dan isi semua variabel.
+3. Jalankan DB & Prisma migrate: `npx prisma migrate dev`
+4. Jalankan dev server: `npm run dev`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deployment (Vercel)
+1. Hubungkan repo ke Vercel.
+2. Set semua env di Vercel Project Settings.
+3. Deploy. Pastikan fungsi serverless berjalan di Node runtime (bukan Edge).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Catatan Implementasi
+- Username-check realtime akan memanggil endpoint server yang bertanya ke Admin SDK apakah email sudah ada; untuk menghemat kuota, tambahkan debounce client-side.
+- Password generator: dua kata kamus huruf kecil, tanpa spasi/dash, jika <8 karakter tambahkan digit di belakang hingga 8.
+- Nomor WA akan dinormalisasi ke format `62` saat pengiriman (misal `08xxxx` → `628xxxx`).
 
-## Deploy on Vercel
+## Lisensi
+Internal use untuk almukmin.sch.id.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

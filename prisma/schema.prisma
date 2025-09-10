@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model SignupRequest {
+  id           String   @id @default(cuid())
+  firstName    String
+  lastName     String
+  username     String
+  domain       String
+  whatsapp     String
+  emailFinal   String?  // diisi saat accept (setelah disambiguate jika perlu)
+  status       RequestStatus @default(PENDING)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  handledBy    String?  // email admin yang handle (opsional)
+
+  adminTokens  AdminActionToken[]
+  auditLogs    AuditLog[]
+
+  @@index([status, createdAt])
+  @@unique([username, domain])
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  COMPLETED
+}
+
+model AdminActionToken {
+  id         String   @id @default(cuid())
+  requestId  String
+  action     AdminAction
+  tokenHash  String
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime @default(now())
+
+  request    SignupRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, action])
+}
+
+enum AdminAction {
+  ACCEPT
+  DECLINE
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actor      String   // system|admin:<email>|user:<email>
+  action     String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  requestId  String?
+  request    SignupRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+
+  @@index([requestId, createdAt])
+}
+
+
